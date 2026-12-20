@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">眼睛痒了吗</string>
+    <string name="widget_label">眼睛状态快捷记录</string>
+    <string name="widget_description">在桌面直接记录休息次数、抗过敏药状态，并一键记录眼睛不适</string>
+</resources>
