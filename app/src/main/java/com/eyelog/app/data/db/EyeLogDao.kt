@@ -21,6 +21,9 @@ interface EyeLogDao {
     @Query("SELECT * FROM daily_life ORDER BY date DESC")
     fun observeAllDailyLife(): Flow<List<DailyLifeEntity>>
 
+    @Query("SELECT * FROM daily_life ORDER BY date ASC")
+    suspend fun getAllDailyLifeOnce(): List<DailyLifeEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDailyLife(entity: DailyLifeEntity)
 
@@ -33,6 +36,9 @@ interface EyeLogDao {
 
     @Query("SELECT * FROM eye_symptoms ORDER BY date DESC, time DESC, id DESC")
     fun observeAllSymptoms(): Flow<List<EyeSymptomEntity>>
+
+    @Query("SELECT * FROM eye_symptoms ORDER BY date ASC, time ASC, id ASC")
+    suspend fun getAllSymptomsOnce(): List<EyeSymptomEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSymptom(entity: EyeSymptomEntity): Long
@@ -50,6 +56,12 @@ interface EyeLogDao {
     @Query("SELECT * FROM custom_fields WHERE isActive = 1 ORDER BY sortOrder ASC, id ASC")
     fun observeActiveCustomFields(): Flow<List<CustomFieldEntity>>
 
+    @Query("SELECT * FROM custom_fields ORDER BY sortOrder ASC, id ASC")
+    suspend fun getAllCustomFieldsOnce(): List<CustomFieldEntity>
+
+    @Query("SELECT * FROM custom_fields WHERE isActive = 1 AND showOnWidget = 1 ORDER BY sortOrder ASC, id ASC")
+    suspend fun getWidgetCustomFieldsOnce(): List<CustomFieldEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCustomField(entity: CustomFieldEntity): Long
 
@@ -63,8 +75,14 @@ interface EyeLogDao {
     @Query("SELECT * FROM custom_field_values WHERE date = :date")
     fun observeCustomValuesForDate(date: String): Flow<List<CustomFieldValueEntity>>
 
+    @Query("SELECT * FROM custom_field_values WHERE date = :date")
+    suspend fun getCustomValuesForDateOnce(date: String): List<CustomFieldValueEntity>
+
     @Query("SELECT * FROM custom_field_values")
     fun observeAllCustomValues(): Flow<List<CustomFieldValueEntity>>
+
+    @Query("SELECT * FROM custom_field_values")
+    suspend fun getAllCustomValuesOnce(): List<CustomFieldValueEntity>
 
     @Query("SELECT * FROM custom_field_values WHERE date = :date AND fieldId = :fieldId LIMIT 1")
     suspend fun getCustomValue(date: String, fieldId: Long): CustomFieldValueEntity?

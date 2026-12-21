@@ -3,7 +3,8 @@ package com.eyelog.app
 import android.app.Application
 import com.eyelog.app.data.db.EyeLogDatabase
 import com.eyelog.app.data.repository.EyeLogRepository
-import com.eyelog.app.widget.EyeLogWidgetProvider
+import com.eyelog.app.widget.EyeSymptomWidgetProvider
+import com.eyelog.app.widget.LifeWidgetProvider
 
 class EyeLogApplication : Application() {
 
@@ -19,7 +20,8 @@ class EyeLogApplication : Application() {
         repository = EyeLogRepository(
             dao = database.eyeLogDao(),
             onTodayDataChanged = {
-                EyeLogWidgetProvider.refreshAll(this)
+                LifeWidgetProvider.refreshAll(this)
+                EyeSymptomWidgetProvider.refreshAll(this)
             }
         )
     }

@@ -1,3 +1,10 @@
 <resources>
     <style name="Theme.EyeLog" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.EyeLog.Transparent" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

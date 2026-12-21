@@ -20,19 +20,55 @@
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name=".widget.EyeLogWidgetProvider"
+        <!-- 桌面透明迷你入睡时间浮窗 -->
+        <activity
+            android:name=".widget.SleepQuickPickerActivity"
+            android:excludeFromRecents="true"
             android:exported="false"
-            android:label="@string/widget_label">
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.EyeLog.Transparent" />
+
+        <!-- 组件一：生活状态（含可滚动自定义项） -->
+        <receiver
+            android:name=".widget.LifeWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_life_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.eyelog.app.widget.ACTION_ADD_REST" />
-                <action android:name="com.eyelog.app.widget.ACTION_TOGGLE_ANTIHISTAMINE" />
-                <action android:name="com.eyelog.app.widget.ACTION_REFRESH" />
+                <action android:name="com.eyelog.app.widget.LIFE_ADD_REST" />
+                <action android:name="com.eyelog.app.widget.LIFE_MINUS_REST" />
+                <action android:name="com.eyelog.app.widget.LIFE_TOGGLE_ANTIHISTAMINE" />
+                <action android:name="com.eyelog.app.widget.LIFE_SET_USAGE" />
+                <action android:name="com.eyelog.app.widget.LIFE_CUSTOM_ITEM_CLICK" />
+                <action android:name="com.eyelog.app.widget.LIFE_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/eyelog_widget_info" />
+                android:resource="@xml/life_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.LifeCustomFieldsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- 组件二：眼睛状态（左右眼痒0-3直选 + 痛循环 + 保存） -->
+        <receiver
+            android:name=".widget.EyeSymptomWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_eye_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.eyelog.app.widget.EYE_SET_LI" />
+                <action android:name="com.eyelog.app.widget.EYE_SET_RI" />
+                <action android:name="com.eyelog.app.widget.EYE_CYCLE_LP" />
+                <action android:name="com.eyelog.app.widget.EYE_CYCLE_RP" />
+                <action android:name="com.eyelog.app.widget.EYE_SAVE" />
+                <action android:name="com.eyelog.app.widget.EYE_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/eye_symptom_widget_info" />
         </receiver>
     </application>
 

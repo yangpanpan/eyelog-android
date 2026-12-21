@@ -1,5 +1,7 @@
 package com.eyelog.app.data.repository
 
+import com.eyelog.app.data.backup.BackupImportResult
+import com.eyelog.app.data.backup.BackupManager
 import com.eyelog.app.data.db.CustomFieldEntity
 import com.eyelog.app.data.db.CustomFieldValueEntity
 import com.eyelog.app.data.db.DailyLifeEntity
@@ -222,6 +224,12 @@ class EyeLogRepository(
 
     suspend fun setCustomFieldActive(field: CustomFieldEntity, active: Boolean) {
         dao.updateCustomField(field.copy(isActive = active))
+        onTodayDataChanged()
+    }
+
+    suspend fun setCustomFieldShowOnWidget(field: CustomFieldEntity, showOnWidget: Boolean) {
+        dao.updateCustomField(field.copy(showOnWidget = showOnWidget))
+        onTodayDataChanged()
     }
 
     suspend fun setCustomBoolValue(date: String, fieldId: Long, value: Boolean) {
@@ -232,6 +240,14 @@ class EyeLogRepository(
                 boolValue = value
             )
         )
+        notifyIfToday(date)
+    }
+
+    suspend fun toggleCustomBool(date: String, fieldId: Long): Boolean {
+        val current = dao.getCustomValue(date, fieldId)?.boolValue ?: false
+        val next = !current
+        setCustomBoolValue(date, fieldId, next)
+        return next
     }
 
     suspend fun incrementCustomCounter(date: String, fieldId: Long, delta: Int) {
@@ -244,6 +260,7 @@ class EyeLogRepository(
                 intValue = next
             )
         )
+        notifyIfToday(date)
     }
 
     suspend fun setCustomChoiceValue(date: String, fieldId: Long, choice: String?) {
@@ -258,5 +275,32 @@ class EyeLogRepository(
                 )
             )
         }
+        notifyIfToday(date)
+    }
+
+    suspend fun cycleCustomChoice(date: String, fieldId: Long) {
+        val field = dao.getAllCustomFieldsOnce().firstOrNull { it.id == fieldId } ?: return
+        val options = field.options
+        if (options.isEmpty()) return
+        val current = dao.getCustomValue(date, fieldId)?.choiceValue
+        val idx = options.indexOf(current)
+        val next = if (idx < 0) options.first() else if (idx + 1 < options.size) options[idx + 1] else null
+        setCustomChoiceValue(date, fieldId, next)
+    }
+
+    suspend fun getWidgetCustomFieldItems(date: String = todayDateString()): List<Pair<CustomFieldEntity, CustomFieldValueEntity?>> {
+        val fields = dao.getWidgetCustomFieldsOnce()
+        val values = dao.getCustomValuesForDateOnce(date).associateBy { it.fieldId }
+        return fields.map { it to values[it.id] }
+    }
+
+    suspend fun exportBackupJson(): String {
+        return BackupManager(dao).exportToJson()
+    }
+
+    suspend fun importBackupJson(jsonText: String): BackupImportResult {
+        val result = BackupManager(dao).importFromJson(jsonText)
+        onTodayDataChanged()
+        return result
     }
 }

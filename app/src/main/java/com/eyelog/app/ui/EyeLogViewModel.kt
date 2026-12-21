@@ -177,6 +177,16 @@ class EyeLogViewModel(
         }
     }
 
+    fun setCustomFieldShowOnWidget(field: CustomFieldEntity, showOnWidget: Boolean) {
+        viewModelScope.launch {
+            repository.setCustomFieldShowOnWidget(field, showOnWidget)
+        }
+    }
+
+    suspend fun exportBackupJson(): String = repository.exportBackupJson()
+
+    suspend fun importBackupJson(jsonText: String) = repository.importBackupJson(jsonText)
+
     fun setCustomBoolValue(fieldId: Long, value: Boolean) {
         val date = _selectedDate.value.toString()
         viewModelScope.launch {

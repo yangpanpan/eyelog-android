@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">眼睛痒了吗</string>
-    <string name="widget_label">眼睛状态快捷记录</string>
-    <string name="widget_description">在桌面直接记录休息次数、抗过敏药状态，并一键记录眼睛不适</string>
+    <string name="widget_life_label">眼睛痒了吗 · 生活状态</string>
+    <string name="widget_life_description">桌面直接记录休息次数、用眼时长、抗过敏药、昨晚入睡及自定义生活状态</string>
+    <string name="widget_eye_label">眼睛痒了吗 · 眼睛状态</string>
+    <string name="widget_eye_description">桌面一键直选左/右眼痒等级与痛等级并快速保存</string>
 </resources>

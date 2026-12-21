@@ -129,4 +129,53 @@ class EyeLogRepositoryTest {
         assertFalse(activeFields.any { it.id == boolId })
         assertEquals(true, repository.observeDayRecord(date).first().customValues[boolId]?.boolValue)
     }
+
+    @Test
+    fun backupExportAndImport_restoresDataWithoutDuplicating() = runTest {
+        val date = "2026-12-21"
+        repository.incrementRestCount(date, 4)
+        repository.setLastNightSleepTime(date, "00:30")
+        repository.setEyeUsageLevel(date, EyeUsageLevel.HOURS_8_TO_12)
+        repository.saveSymptom(
+            date = date,
+            time = "14:20",
+            leftItch = 3,
+            rightItch = 2,
+            leftPain = 0,
+            rightPain = 0,
+            allergyFeeling = AllergyFeeling.SUSPECTED,
+            note = "下午发痒"
+        )
+        val fieldId = repository.addCustomField("滴眼药水", CustomFieldType.COUNTER)
+        repository.incrementCustomCounter(date, fieldId, 2)
+
+        val json = repository.exportBackupJson()
+
+        // 在全新的内存数据库中导入
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db2 = Room.inMemoryDatabaseBuilder(context, EyeLogDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val repo2 = EyeLogRepository(db2.eyeLogDao())
+            val res1 = repo2.importBackupJson(json)
+            assertEquals(1, res1.dailyLifeCount)
+            assertEquals(1, res1.symptomCount)
+            assertEquals(1, res1.customFieldCount)
+            assertEquals(1, res1.customValueCount)
+
+            // 再次导入同一份备份不应产生重复症状
+            val res2 = repo2.importBackupJson(json)
+            assertEquals(0, res2.symptomCount)
+
+            val restored = repo2.observeDayRecord(date).first()
+            assertEquals(4, restored.dailyLife?.restCount)
+            assertEquals("00:30", restored.dailyLife?.lastNightSleepTime)
+            assertEquals(3, restored.maxLeftItch)
+            assertEquals(1, restored.symptomCount)
+            assertEquals(2, restored.customValues.values.first().intValue)
+        } finally {
+            db2.close()
+        }
+    }
 }

@@ -45,7 +45,8 @@ fun CustomFieldsScreen(
     fields: List<CustomFieldEntity>,
     onAddField: (String, CustomFieldType, List<String>) -> Unit,
     onUpdateField: (CustomFieldEntity, String, List<String>) -> Unit,
-    onToggleActive: (CustomFieldEntity, Boolean) -> Unit
+    onToggleActive: (CustomFieldEntity, Boolean) -> Unit,
+    onToggleShowOnWidget: (CustomFieldEntity, Boolean) -> Unit
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var editingField by remember { mutableStateOf<CustomFieldEntity?>(null) }
@@ -115,7 +116,7 @@ fun CustomFieldsScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = field.name,
                                 style = MaterialTheme.typography.titleMedium,
@@ -128,6 +129,18 @@ fun CustomFieldsScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (field.isActive) {
+                                FilterChip(
+                                    selected = field.showOnWidget,
+                                    onClick = { onToggleShowOnWidget(field, !field.showOnWidget) },
+                                    label = {
+                                        Text(
+                                            if (field.showOnWidget) "桌面组件: 显示中" else "桌面组件: 已隐藏",
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    }
+                                )
+                            }
                         }
                         IconButton(onClick = { editingField = field }) {
                             Icon(Icons.Default.Edit, contentDescription = "编辑")

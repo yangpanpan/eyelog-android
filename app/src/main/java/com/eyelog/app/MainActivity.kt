@@ -1,9 +1,12 @@
 package com.eyelog.app
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,20 +14,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditCalendar
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eyelog.app.ui.EyeLogViewModel
@@ -32,6 +45,10 @@ import com.eyelog.app.ui.screens.CustomFieldsScreen
 import com.eyelog.app.ui.screens.HistoryScreen
 import com.eyelog.app.ui.screens.TodayScreen
 import com.eyelog.app.ui.theme.EyeLogTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
 
@@ -95,7 +112,55 @@ private fun EyeLogRoot(
     val triggerReport by viewModel.triggerReport.collectAsStateWithLifecycle()
     val analysisThreshold by viewModel.analysisThreshold.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    val json = viewModel.exportBackupJson()
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(json.toByteArray(Charsets.UTF_8))
+                        } ?: error("无法打开目标文件")
+                    }
+                    snackbarHostState.showSnackbar("备份导出成功")
+                } catch (e: Exception) {
+                    snackbarHostState.showSnackbar("导出失败：${e.message}")
+                }
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    val json = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            input.bufferedReader(Charsets.UTF_8).readText()
+                        } ?: error("无法读取所选文件")
+                    }
+                    val result = viewModel.importBackupJson(json)
+                    snackbarHostState.showSnackbar(
+                        "导入完成：生活 ${result.dailyLifeCount} 天、症状 ${result.symptomCount} 条、自定义项 ${result.customFieldCount} 个"
+                    )
+                } catch (e: Exception) {
+                    snackbarHostState.showSnackbar("导入失败：${e.message}")
+                }
+            }
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -107,6 +172,32 @@ private fun EyeLogRoot(
                         },
                         fontWeight = FontWeight.Bold
                     )
+                },
+                actions = {
+                    Box {
+                        IconButton(onClick = { menuExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "数据备份与更多")
+                        }
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("导出历史数据 (JSON)") },
+                                onClick = {
+                                    menuExpanded = false
+                                    exportLauncher.launch("eyelog-backup-${LocalDate.now()}.json")
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("导入历史数据 (JSON)") },
+                                onClick = {
+                                    menuExpanded = false
+                                    importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                }
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors()
             )
@@ -174,7 +265,8 @@ private fun EyeLogRoot(
                     fields = allCustomFields,
                     onAddField = viewModel::addCustomField,
                     onUpdateField = viewModel::updateCustomField,
-                    onToggleActive = viewModel::setCustomFieldActive
+                    onToggleActive = viewModel::setCustomFieldActive,
+                    onToggleShowOnWidget = viewModel::setCustomFieldShowOnWidget
                 )
             }
         }

@@ -42,6 +42,7 @@ data class CustomFieldEntity(
     val type: String, // CustomFieldType.name
     val optionsSerialized: String = "", // 选项以 "\n" 分隔
     val isActive: Boolean = true,
+    val showOnWidget: Boolean = true,
     val sortOrder: Int = 0
 ) {
     val fieldType: CustomFieldType
