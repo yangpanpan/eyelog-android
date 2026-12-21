@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -59,3 +62,14 @@ jobs:
         with:
           name: eyelog-release-apk
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Publish APK to GitHub Releases
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: "v1.1.${{ github.run_number }}"
+        run: |
+          gh release create "$TAG_NAME" app/build/outputs/apk/release/*.apk \
+            --title "EyeLog $TAG_NAME" \
+            --notes "自动构建版本 $TAG_NAME (run #${{ github.run_number }})。下载下方 app-release.apk 即可安装（固定签名，支持覆盖更新保留历史数据）。" \
+            --latest
