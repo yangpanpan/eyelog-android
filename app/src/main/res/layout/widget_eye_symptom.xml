@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="12dp">
 
     <!-- 第1行：标题 + 今日峰值 -->
     <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:text="眼睛状态"
             android:textColor="#192421"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -34,142 +34,144 @@
             android:maxLines="1"
             android:text="今日暂无不适"
             android:textColor="#5A6B66"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- 第2行：左眼痒 0~3 直选 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
-            android:layout_width="34dp"
+            android:layout_width="40dp"
             android:layout_height="wrap_content"
             android:text="左痒"
             android:textColor="#192421"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_li_0"
             android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev0_selected"
             android:gravity="center"
             android:text="0 无"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_li_1"
             android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev1_normal"
             android:gravity="center"
             android:text="1 轻"
             android:textColor="#8C6200"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_li_2"
             android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev2_normal"
             android:gravity="center"
             android:text="2 明"
             android:textColor="#B84A00"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_li_3"
             android:layout_width="0dp"
-            android:layout_height="28dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/widget_sev3_normal"
             android:gravity="center"
             android:text="3 重"
             android:textColor="#B31B1B"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <!-- 第3行：右眼痒 0~3 直选 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="7dp"
+        android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
-            android:layout_width="34dp"
+            android:layout_width="40dp"
             android:layout_height="wrap_content"
             android:text="右痒"
             android:textColor="#192421"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_ri_0"
             android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev0_selected"
             android:gravity="center"
             android:text="0 无"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_ri_1"
             android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev1_normal"
             android:gravity="center"
             android:text="1 轻"
             android:textColor="#8C6200"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_ri_2"
             android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="4dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev2_normal"
             android:gravity="center"
             android:text="2 明"
             android:textColor="#B84A00"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_ri_3"
             android:layout_width="0dp"
-            android:layout_height="28dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/widget_sev3_normal"
             android:gravity="center"
             android:text="3 重"
             android:textColor="#B31B1B"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -177,47 +179,47 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_weight="1"
-        android:gravity="bottom"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1.05"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/eye_btn_lp"
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="5dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev0_normal"
             android:gravity="center"
             android:text="左痛 0"
             android:textColor="#6B7B76"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_btn_rp"
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="5dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/widget_sev0_normal"
             android:gravity="center"
             android:text="右痛 0"
             android:textColor="#6B7B76"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/eye_btn_save"
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_weight="1.3"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35"
             android:background="@drawable/widget_btn_primary"
             android:gravity="center"
             android:text="✓ 保存记录"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
 
